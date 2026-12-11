@@ -1,0 +1,60 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                bat 'pip install -r requirements.txt'
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                bat 'python -m pytest tests/ -v'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t college-event-management:latest .'
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                bat '''
+                docker stop college-events 2>NUL
+                docker rm college-events 2>NUL
+                docker run -d --name college-events -p 5001:5000 college-event-management:latest
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_WEBHOOK')]) {
+                powershell '''
+                    $body = @{text = "SUCCESS: College Event Management build completed successfully!"} | ConvertTo-Json
+                    Invoke-RestMethod -Uri $env:SLACK_WEBHOOK -Method Post -ContentType "application/json" -Body $body
+                '''
+            }
+        }
+
+        failure {
+            withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_WEBHOOK')]) {
+                powershell '''
+                    $body = @{text = "FAILED: College Event Management build failed!"} | ConvertTo-Json
+                    Invoke-RestMethod -Uri $env:SLACK_WEBHOOK -Method Post -ContentType "application/json" -Body $body
+                '''
+            }
+        }
+    }
+}
