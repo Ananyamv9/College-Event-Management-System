@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Events{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" href="{{ url_for('home') }}">CampusEvents</a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+
+        {% if session.get('student_id') %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_events') }}">My Events</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% elif session.get('admin') %}
+            <a href="{{ url_for('admin') }}">Admin Panel</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Student Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+            <a href="{{ url_for('admin_login') }}">Admin</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer>
+    <p>© 2026 CampusEvents | College Event Management System</p>
+</footer>
+
+</body>
+</html>

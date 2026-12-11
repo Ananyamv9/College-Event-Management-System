@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+{% block title %}My Events{% endblock %}
+
+{% block content %}
+<h1>My Registered Events</h1>
+<p class="subtitle">Events you have successfully registered for.</p>
+
+<div class="event-grid">
+    {% for event in events %}
+    <div class="event-card">
+        <div class="event-icon">📌</div>
+        <h3>{{ event.title }}</h3>
+        <p>{{ event.description }}</p>
+        <p>📅 {{ event.date }}</p>
+        <p>📍 {{ event.venue }}</p>
+
+        <form method="POST"
+              action="{{ url_for('cancel_registration', event_id=event.id) }}">
+            <button class="btn btn-danger full-width" type="submit">
+                Cancel Registration
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <p>You have not registered for any events yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

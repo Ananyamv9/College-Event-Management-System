@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Event Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" href="/">CampusEvents</a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/register">Register</a>
+        <a href="/login">Login</a>
+        <a href="/admin_login">Admin</a>
+    </div>
+</nav>
+
+<div class="container">
+    <section class="hero">
+        <div>
+            <h1>College Event Management System</h1>
+            <p>Discover exciting events happening in your college!</p>
+            <a href="/register" class="btn">Get Started</a>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Upcoming College Events</h2>
+
+        <div class="event-grid">
+            {% for event in events %}
+            <div class="event-card">
+                <h3>{{ event.title }}</h3>
+                <p>{{ event.description }}</p>
+                <p>Date: {{ event.date }}</p>
+                <p>Venue: {{ event.venue }}</p>
+            </div>
+            {% else %}
+            <p>No events available yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+{% block title %}Manage Event{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>{{ "Edit Event" if event else "Add New Event" }}</h2>
+    <p>Enter the event information below.</p>
+
+    <form method="POST">
+        <label>Event Name</label>
+        <input type="text" name="title"
+               value="{{ event.title if event else '' }}"
+               placeholder="Enter event name" required>
+
+        <label>Description</label>
+        <textarea name="description" rows="4"
+                  placeholder="Describe the event" required>{{ event.description if event else '' }}</textarea>
+
+        <label>Event Date</label>
+        <input type="date" name="date"
+               value="{{ event.date if event else '' }}" required>
+
+        <label>Venue</label>
+        <input type="text" name="venue"
+               value="{{ event.venue if event else '' }}"
+               placeholder="Enter event venue" required>
+
+        <button class="btn full-width" type="submit">
+            {{ "Update Event" if event else "Add Event" }}
+        </button>
+    </form>
+
+    <p class="form-bottom">
+        <a href="{{ url_for('admin') }}">Back to Dashboard</a>
+    </p>
+</div>
+{% endblock %}

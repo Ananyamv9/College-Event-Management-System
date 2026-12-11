@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-heading">
+    <span class="tag">ADMINISTRATION</span>
+    <h1>Admin Dashboard</h1>
+    <p>Manage college events and student registrations.</p>
+    <a href="{{ url_for('add_event') }}" class="btn">+ Add New Event</a>
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h2>{{ events|length }}</h2>
+        <p>Total Events</p>
+    </div>
+    <div class="stat-card">
+        <h2>{{ students }}</h2>
+        <p>Registered Students</p>
+    </div>
+    <div class="stat-card">
+        <h2>{{ registrations }}</h2>
+        <p>Total Registrations</p>
+    </div>
+</div>
+
+<h2>Manage Events</h2>
+
+<div class="table-wrapper">
+<table>
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Registrations</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for event in events %}
+        <tr>
+            <td>{{ event.title }}</td>
+            <td>{{ event.date }}</td>
+            <td>{{ event.venue }}</td>
+            <td>{{ event.registrations }}</td>
+            <td>
+                <a class="small-btn" href="{{ url_for('edit_event', event_id=event.id) }}">Edit</a>
+                <a class="small-btn" href="{{ url_for('event_registrations', event_id=event.id) }}">Students</a>
+
+                <form class="inline-form" method="POST"
+                      action="{{ url_for('delete_event', event_id=event.id) }}"
+                      onsubmit="return confirm('Delete this event?')">
+                    <button class="small-btn delete-btn" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No events added yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% endblock %}

@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
+        stage('Checkout Code') {
             steps {
                 checkout scm
             }
@@ -42,7 +42,10 @@ pipeline {
         success {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_WEBHOOK')]) {
                 powershell '''
-                    $body = @{text = "SUCCESS: College Event Management build completed successfully!"} | ConvertTo-Json
+                    $body = @{
+                        text = "SUCCESS: College Event Management build #$env:BUILD_NUMBER completed successfully! Jenkins: $env:BUILD_URL"
+                    } | ConvertTo-Json
+
                     Invoke-RestMethod -Uri $env:SLACK_WEBHOOK -Method Post -ContentType "application/json" -Body $body
                 '''
             }
@@ -51,7 +54,10 @@ pipeline {
         failure {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_WEBHOOK')]) {
                 powershell '''
-                    $body = @{text = "FAILED: College Event Management build failed!"} | ConvertTo-Json
+                    $body = @{
+                        text = "FAILED: College Event Management build #$env:BUILD_NUMBER failed! Check Jenkins: $env:BUILD_URL"
+                    } | ConvertTo-Json
+
                     Invoke-RestMethod -Uri $env:SLACK_WEBHOOK -Method Post -ContentType "application/json" -Body $body
                 '''
             }
