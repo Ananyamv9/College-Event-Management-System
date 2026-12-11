@@ -1,8 +1,12 @@
+import os
+import json
+import urllib.request
+import urllib.error
+import sqlite3
+from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-import sqlite3
-from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = "college_event_management_secret_key"
@@ -13,6 +17,31 @@ def get_db():
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def send_slack_notification(message):
+    """Send a message to the Slack channel using the Jenkins-injected webhook."""
+    webhook_url = os.environ.get("SLACK_WEBHOOK")
+
+    if not webhook_url:
+        app.logger.error("SLACK_WEBHOOK environment variable is not configured.")
+        return False
+
+    payload = json.dumps({"text": message}).encode("utf-8")
+    req = urllib.request.Request(
+        webhook_url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            app.logger.info("Slack notification response: %s", response.status)
+            return 200 <= response.status < 300
+    except Exception:
+        app.logger.exception("Could not send Slack notification.")
+        return False
 
 
 def init_db():
@@ -151,15 +180,56 @@ def dashboard():
 @student_required
 def register_event(event_id):
     conn = get_db()
+
     try:
+        # Get the student and event details for the Slack message.
+        student = conn.execute(
+            "SELECT name, email FROM students WHERE id = ?",
+            (session["student_id"],)
+        ).fetchone()
+
+        event = conn.execute(
+            "SELECT title, date, venue FROM events WHERE id = ?",
+            (event_id,)
+        ).fetchone()
+
+        if student is None:
+            flash("Student account not found. Please login again.")
+            return redirect(url_for("login"))
+
+        if event is None:
+            flash("Event not found.")
+            return redirect(url_for("dashboard"))
+
+        # Insert first. The unique constraint prevents duplicate registrations.
         conn.execute(
             "INSERT INTO registrations (student_id, event_id) VALUES (?, ?)",
             (session["student_id"], event_id)
         )
         conn.commit()
-        flash("Successfully registered for the event!")
+
+        # Notify Slack only after the database confirms the new registration.
+        message = (
+            "*NEW EVENT REGISTRATION*\n\n"
+            "*Student Details*\n"
+            f"Name: {student['name']}\n"
+            f"Email: {student['email']}\n\n"
+            "*Event Details*\n"
+            f"Event: {event['title']}\n"
+            f"Date: {event['date']}\n"
+            f"Venue: {event['venue']}\n\n"
+            "*Registration Status:* Successfully Registered"
+        )
+
+        slack_sent = send_slack_notification(message)
+
+        if slack_sent:
+            flash("Successfully registered! Slack notification sent.")
+        else:
+            flash("Successfully registered, but the Slack notification could not be sent. Please check the server logs.")
+
     except sqlite3.IntegrityError:
-        flash("You have already registered for this event.")
+        flash("You have already registered for this event. No new Slack notification was sent.")
     finally:
         conn.close()
 
@@ -354,6 +424,7 @@ def event_registrations(event_id):
 
 
 init_db()
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5002)

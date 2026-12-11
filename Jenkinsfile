@@ -29,11 +29,17 @@ pipeline {
 
         stage('Run Docker Container') {
             steps {
-                bat '''
-                docker stop college-events 2>NUL
-                docker rm college-events 2>NUL
-                docker run -d --name college-events -p 5001:5000 college-event-management:latest
-                '''
+                withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_WEBHOOK')]) {
+                    bat '''
+                    docker stop college-events 2>NUL
+                    docker rm college-events 2>NUL
+
+                    docker run -d --name college-events ^
+                    -p 5002:5002 ^
+                    -e SLACK_WEBHOOK="%SLACK_WEBHOOK%" ^
+                    college-event-management:latest
+                    '''
+                }
             }
         }
     }
