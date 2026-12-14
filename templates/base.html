@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Campus Events{% endblock %}</title>
+    <title>{% block title %}CampusConnect{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
 <nav class="navbar">
-    <a class="brand" href="{{ url_for('home') }}">CampusEvents</a>
+    <a class="brand" href="{{ url_for('home') }}">CampusConnect</a>
 
     <div class="nav-links">
         <a href="{{ url_for('home') }}">Home</a>
@@ -19,9 +19,11 @@
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('my_events') }}">My Events</a>
             <a href="{{ url_for('logout') }}">Logout</a>
+
         {% elif session.get('admin') %}
             <a href="{{ url_for('admin') }}">Admin Panel</a>
             <a href="{{ url_for('logout') }}">Logout</a>
+
         {% else %}
             <a href="{{ url_for('login') }}">Student Login</a>
             <a href="{{ url_for('register') }}">Register</a>
@@ -45,7 +47,7 @@
 </main>
 
 <footer>
-    <p>© 2026 CampusEvents | College Event Management System</p>
+    <p>© 2026 CampusConnect | Campus Event Portal</p>
 </footer>
 
 </body>
